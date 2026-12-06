@@ -2,8 +2,21 @@ import type { Level, Part, Skill } from "./types";
 
 // ───────────── Types des lignes Supabase ─────────────
 
-export type Coat = "black_tan" | "chocolate" | "dapple" | "long_hair";
-export type AccessoryId = "bandana" | "glasses" | "sweater" | "collar" | "beret" | "kennel" | "duo_scarf";
+export type Coat = "black_tan" | "chocolate" | "red" | "dapple" | "cream" | "brindle";
+export type FurLength = "short" | "long";
+export type Personality = "playful" | "foodie" | "nerd" | "fighter";
+export type RoomTheme = "cosy" | "garden" | "park" | "annecy";
+export type WearableId =
+  | "hachimaki"
+  | "round_glasses"
+  | "beret"
+  | "red_scarf"
+  | "bow_tie"
+  | "sailor_sweater"
+  | "gold_collar"
+  | "champion_crown"
+  | "duo_scarf";
+export type AccessoryId = WearableId | "kennel" | "theme_garden" | "theme_park" | "theme_annecy";
 
 export interface Stat {
   c: number;
@@ -40,6 +53,9 @@ export interface DogRow {
   user_id: string;
   name: string;
   coat_type: Coat;
+  fur_length: FurLength;
+  personality: Personality;
+  room_theme: RoomTheme;
   hunger: number;
   happiness: number;
   last_fed_at: string;
@@ -107,53 +123,58 @@ export interface CoatPalette {
   label: string;
   body: string;
   shade: string;
-  tan: string;
+  /** Marques feu (sourcils, museau, pattes, poitrail) */
+  tan?: string;
   ear: string;
   nose: string;
   spots?: string;
-  longHair?: boolean;
+  stripes?: string;
+  muzzle: string;
 }
 
 export const COATS: Record<Coat, CoatPalette> = {
-  black_tan: {
-    label: "Noir & Feu",
-    body: "#3d2c29",
-    shade: "#2a1e1c",
-    tan: "#c98a4b",
-    ear: "#2f2220",
-    nose: "#1c1412",
-  },
-  chocolate: {
-    label: "Chocolat",
-    body: "#7a4a2e",
-    shade: "#5f3820",
-    tan: "#dba56e",
-    ear: "#653b23",
-    nose: "#3a2216",
-  },
-  dapple: {
-    label: "Arlequin",
-    body: "#9a6440",
-    shade: "#7b4d30",
-    tan: "#e2b98d",
-    ear: "#82522f",
-    nose: "#3a2216",
-    spots: "#efe1cf",
-  },
-  long_hair: {
-    label: "Poil long",
-    body: "#b8733d",
-    shade: "#99592b",
-    tan: "#e7b27d",
-    ear: "#a2602f",
-    nose: "#3a2216",
-    longHair: true,
-  },
+  black_tan: { label: "Noir & Feu", body: "#3a2a27", shade: "#271c1a", tan: "#c98a4b", ear: "#2d201e", nose: "#1c1412", muzzle: "#c98a4b" },
+  chocolate: { label: "Chocolat & Feu", body: "#6e4129", shade: "#52301d", tan: "#dba56e", ear: "#5c361f", nose: "#3a2216", muzzle: "#dba56e" },
+  red: { label: "Fauve", body: "#c0703a", shade: "#9b5428", ear: "#a65b2b", nose: "#3a2216", muzzle: "#c97c45" },
+  dapple: { label: "Arlequin", body: "#8e5b3a", shade: "#70452b", tan: "#e2b98d", ear: "#7a4c2e", nose: "#3a2216", spots: "#efe1cf", muzzle: "#e2b98d" },
+  cream: { label: "Crème doré", body: "#e8c28e", shade: "#cda06b", ear: "#d9ab72", nose: "#4a3024", muzzle: "#f1d3a8" },
+  brindle: { label: "Bringé", body: "#9a6a42", shade: "#7a4f2e", ear: "#6b4426", nose: "#2a1e1c", stripes: "#4a2f1d", muzzle: "#a8784e" },
+};
+
+export const COAT_ORDER: Coat[] = ["black_tan", "chocolate", "red", "dapple", "cream", "brindle"];
+
+export const FUR_LABEL: Record<FurLength, string> = { short: "Poil ras", long: "Poil long" };
+
+export const PERSONALITIES: Record<Personality, { label: string; emoji: string; blurb: string }> = {
+  playful: { label: "Joueur", emoji: "🎾", blurb: "Toujours partant pour une balle… ou une Part 2." },
+  foodie: { label: "Gourmand", emoji: "🍪", blurb: "Chaque bonne réponse sent la croquette." },
+  nerd: { label: "Intello", emoji: "📚", blurb: "Adore la grammaire de la Part 5. Si, si." },
+  fighter: { label: "Bagarreur", emoji: "🥊", blurb: "Ne vit que pour l'arène et les combos." },
+};
+
+// ───────────── Décors ─────────────
+
+export interface ThemeInfo {
+  id: RoomTheme;
+  label: string;
+  item: AccessoryId | null;
+  wall: [string, string];
+  floor: [string, string];
+  window: [string, string];
+  outside: [string, string];
+  accent: string;
+}
+
+export const THEMES: Record<RoomTheme, ThemeInfo> = {
+  cosy: { id: "cosy", label: "Salon Cosy", item: null, wall: ["#fbe9dc", "#f6dcc9"], floor: ["#e7b98a", "#d59c68"], window: ["#cfe9ff", "#eaf6ff"], outside: ["#bfe6c9", "#9fd4ad"], accent: "#e08e76" },
+  garden: { id: "garden", label: "Jardin Fleuri", item: "theme_garden", wall: ["#eaf6e4", "#d8efd0"], floor: ["#d9c19a", "#c2a578"], window: ["#d8f0ff", "#f2fbff"], outside: ["#c9eeb7", "#a5dc8f"], accent: "#ff9db6" },
+  park: { id: "park", label: "Parc Nintendogs", item: "theme_park", wall: ["#e3f1fb", "#d0e6f6"], floor: ["#bfe3a6", "#9fd185"], window: ["#c5e6ff", "#eaf6ff"], outside: ["#b5e3a0", "#8fd07a"], accent: "#8fd6b3" },
+  annecy: { id: "annecy", label: "Rives du Lac d'Annecy", item: "theme_annecy", wall: ["#e9eef8", "#d9e1f2"], floor: ["#d8c3a5", "#c0a684"], window: ["#9fd3f0", "#dff1fb"], outside: ["#7cc3e6", "#4fa6d4"], accent: "#6aa8d8" },
 };
 
 // ───────────── Accessoires (prix identiques à buy_accessory côté SQL) ─────────────
 
-export type Slot = "head" | "face" | "neck" | "body" | "room";
+export type Slot = "head" | "face" | "neck" | "body" | "room" | "theme";
 
 export interface Accessory {
   id: AccessoryId;
@@ -166,16 +187,53 @@ export interface Accessory {
 }
 
 export const ACCESSORIES: Accessory[] = [
-  { id: "bandana", label: "Bandeau de boxe pastel", emoji: "🎀", slot: "head", price: 30, minXp: 0, blurb: "Pour les duels, avec un petit cœur brodé." },
-  { id: "collar", label: "Collier à médaillon", emoji: "📿", slot: "neck", price: 40, minXp: 0, blurb: "Une médaille dorée qui tinte quand il trotte." },
-  { id: "glasses", label: "Lunettes d'intello", emoji: "👓", slot: "face", price: 45, minXp: 0, blurb: "Bonus de concentration en Part 7 (enfin, il le croit)." },
-  { id: "beret", label: "Béret français", emoji: "🧢", slot: "head", price: 50, minXp: 0, blurb: "Très chic pour réviser en terrasse." },
-  { id: "sweater", label: "Pull rayé", emoji: "🧶", slot: "body", price: 60, minXp: 100, blurb: "Tricoté main, rayures rose et crème." },
-  { id: "kennel", label: "Niche décorée", emoji: "🏠", slot: "room", price: 90, minXp: 300, blurb: "Une niche avec guirlande et coussin moelleux." },
-  { id: "duo_scarf", label: "Écharpe duo assortie", emoji: "🧣", slot: "neck", price: null, minXp: 0, blurb: "Se débloque en réussissant un objectif de Promenade en duo." },
+  { id: "hachimaki", label: "Hachimaki pastel", emoji: "🎌", slot: "head", price: 30, minXp: 0, blurb: "Le bandeau de combat de TOEIC Fighter, en version rose bonbon." },
+  { id: "red_scarf", label: "Foulard rouge", emoji: "🧣", slot: "neck", price: 35, minXp: 0, blurb: "Noué façon cow-boy, pour les balades au grand air." },
+  { id: "bow_tie", label: "Nœud papillon", emoji: "🎀", slot: "neck", price: 40, minXp: 0, blurb: "Pour réussir son entretien d'embauche en Part 3." },
+  { id: "round_glasses", label: "Lunettes rondes d'intello", emoji: "👓", slot: "face", price: 45, minXp: 0, blurb: "Bonus de concentration en Part 7 (enfin, il le croit)." },
+  { id: "beret", label: "Béret français", emoji: "🎨", slot: "head", price: 50, minXp: 0, blurb: "Très chic pour réviser en terrasse." },
+  { id: "gold_collar", label: "Collier à médaille dorée", emoji: "🏅", slot: "neck", price: 60, minXp: 50, blurb: "Une médaille qui tinte quand il trotte." },
+  { id: "sailor_sweater", label: "Pull marin rayé", emoji: "⚓", slot: "body", price: 70, minXp: 100, blurb: "Rayures bleu marine, col bateau, allure de Breton." },
+  { id: "champion_crown", label: "Couronne de champion", emoji: "👑", slot: "head", price: 150, minXp: 800, blurb: "Réservée aux teckels qui ont beaucoup révisé." },
+  { id: "duo_scarf", label: "Écharpe duo assortie", emoji: "💞", slot: "neck", price: null, minXp: 0, blurb: "Se débloque en réussissant un objectif de Promenade en duo." },
+  { id: "kennel", label: "Niche décorée", emoji: "🏠", slot: "room", price: 90, minXp: 200, blurb: "Une niche avec guirlande et coussin moelleux, dans la pièce." },
+  { id: "theme_garden", label: "Décor Jardin Fleuri", emoji: "🌷", slot: "theme", price: 80, minXp: 100, blurb: "Murs vert tendre et parterre de tulipes." },
+  { id: "theme_park", label: "Décor Parc Nintendogs", emoji: "🌳", slot: "theme", price: 120, minXp: 250, blurb: "Pelouse moelleuse et ciel bleu jusque dans le salon." },
+  { id: "theme_annecy", label: "Décor Rives du Lac d'Annecy", emoji: "⛰️", slot: "theme", price: 180, minXp: 500, blurb: "Vue sur le lac turquoise et les montagnes." },
 ];
 
 export const ACCESSORY_BY_ID = Object.fromEntries(ACCESSORIES.map((a) => [a.id, a])) as Record<AccessoryId, Accessory>;
+
+const WEARABLE_SLOTS: Slot[] = ["head", "face", "neck", "body"];
+
+/** Accessoires portés par le teckel (sans les objets de décor). */
+export function wearables(list: AccessoryId[]): WearableId[] {
+  return list.filter((a) => WEARABLE_SLOTS.includes(ACCESSORY_BY_ID[a]?.slot)) as WearableId[];
+}
+
+/** Infos du teckel transmises aux écrans de quiz et de récap. */
+export interface DogInfo {
+  name: string;
+  coat: Coat;
+  fur: FurLength;
+  accessories: WearableId[];
+  personality: Personality;
+}
+
+export function dogInfo(dog: DogRow): DogInfo {
+  return {
+    name: dog.name,
+    coat: dog.coat_type,
+    fur: dog.fur_length ?? "short",
+    accessories: wearables(dog.equipped_accessories),
+    personality: dog.personality ?? "playful",
+  };
+}
+
+/** Ce qu'il faut pour dessiner un teckel. */
+export function dogLook(dog: Pick<DogRow, "coat_type" | "fur_length" | "equipped_accessories">) {
+  return { coat: dog.coat_type, fur: dog.fur_length ?? "short", accessories: wearables(dog.equipped_accessories) };
+}
 
 /** Équipe un accessoire en retirant celui qui occupe le même emplacement. */
 export function toggleEquip(equipped: AccessoryId[], id: AccessoryId): AccessoryId[] {
@@ -357,6 +415,13 @@ export function battlePoints(correct: boolean, ms: number): number {
   return 10;
 }
 
+/** 1 = Charge Saucisse, 2 = Aboiement Supersonique, 3 = Regard de Chien Battu. */
+export function attackKind(ms: number): 1 | 2 | 3 {
+  if (ms <= 5000) return 2;
+  if (ms <= 10000) return 1;
+  return 3;
+}
+
 export function attackName(ms: number): string {
   if (ms <= 5000) return "Aboiement Supersonique";
   if (ms <= 10000) return "Charge Saucisse";
@@ -369,6 +434,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   not_enough_kibbles: "Pas assez de croquettes… Une petite balade TOEIC ?",
   not_enough_xp: "Il faut un peu plus d'XP pour débloquer cet objet.",
   already_owned: "Tu l'as déjà !",
+  theme_locked: "Ce décor n'est pas encore débloqué.",
+  accessory_locked: "Cet accessoire n'est pas encore débloqué.",
   user_not_found: "Aucun teckel ne porte ce pseudo.",
   self: "C'est toi ! Ton teckel est déjà ton meilleur ami 🐾",
   already_barked: "Tu lui as déjà envoyé un wouf aujourd'hui.",

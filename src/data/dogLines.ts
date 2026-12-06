@@ -79,3 +79,44 @@ export const HOME_GREETINGS = (dog: string) => [
   `${dog} a flairé un os dans le jardin… 🦴`,
   `Une bonne réponse = une croquette pour ${dog}. Il compte sur toi 🐾`,
 ];
+
+// ───────────── Répliques selon le caractère ─────────────
+
+type Persona = "playful" | "foodie" | "nerd" | "fighter";
+
+export const PERSONA_GREETINGS: Record<Persona, (dog: string) => string[]> = {
+  playful: (dog) => [
+    `${dog} fait des zoomies dans le salon ! Une balle, une balade, n'importe quoi tant qu'on bouge 🎾`,
+    `${dog} a caché sa balle sous le tapis. Indice : elle est verte et elle sent le teckel.`,
+    `Wouf ! ${dog} propose un deal : une Part 2 contre un lancer de balle.`,
+  ],
+  foodie: (dog) => [
+    `${dog} fixe sa gamelle, puis toi, puis sa gamelle. Message reçu ? 🍪`,
+    `${dog} a calculé : 10 bonnes réponses = 10 croquettes. Il a très bien révisé ses maths.`,
+    `On dit « kibble » en anglais. ${dog} trouve que c'est le plus beau mot du TOEIC.`,
+  ],
+  nerd: (dog) => [
+    `${dog} a annoté ton manuel de grammaire. Il insiste : « since » + point de départ 📚`,
+    `${dog} ajuste ses lunettes imaginaires : la Part 5 n'attend que toi.`,
+    `Fun fact de ${dog} : « despite » n'est jamais suivi de « of ». Jamais. 🧐`,
+  ],
+  fighter: (dog) => [
+    `${dog} fait du shadow-boxing contre son reflet. Il veut un duel, là, maintenant 🥊`,
+    `${dog} a noué son bandeau : chaque bonne réponse est un coup de patte !`,
+    `${dog} grogne gentiment : un combo x5 aujourd'hui, sinon pas de câlin. (Il plaisante.)`,
+  ],
+};
+
+export const PERSONA_PET: Record<Persona, (dog: string) => string> = {
+  playful: (dog) => `${dog} se roule sur le dos, les pattes en l'air. Encore, encore ! 💕`,
+  foodie: (dog) => `${dog} ferme les yeux… et espère discrètement une croquette au bout de la caresse.`,
+  nerd: (dog) => `${dog} ronronne presque. Il dit que c'est scientifiquement prouvé : les caresses aident la mémoire.`,
+  fighter: (dog) => `${dog} fait le dur… mais sa queue le trahit complètement 💕`,
+};
+
+export const PERSONA_BARK: Record<Persona, (dog: string) => string[]> = {
+  playful: (dog) => [`Wouf wouf ! ${dog} veut jouer !`, `${dog} te tourne autour en sautillant.`],
+  foodie: (dog) => [`Wouf ! (Traduction : c'est l'heure du goûter ?)`, `${dog} renifle tes poches à la recherche de croquettes.`],
+  nerd: (dog) => [`Wouf ! (Traduction : « Bark » est aussi un verbe, Part 5.)`, `${dog} penche la tête, l'air très concentré.`],
+  fighter: (dog) => [`WOUF ! ${dog} prend sa pose de combat.`, `${dog} montre ses petits crocs… pour rire.`],
+};

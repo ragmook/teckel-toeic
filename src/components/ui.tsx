@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
 import Dachshund, { type DogMood } from "./Dachshund";
-import type { AccessoryId, Coat } from "@/lib/game";
+import type { Coat, FurLength, WearableId } from "@/lib/game";
 
 export type Tone = "caramel" | "meadow" | "rose" | "lavender" | "terracotta";
 
@@ -79,21 +79,23 @@ function Typewriter({ text }: { text: string }) {
 /** Le teckel qui parle (à la 2e personne) dans une bulle. */
 export function DogBubble({
   coat,
+  fur = "short",
   mood,
   message,
   accessories = [],
   size = "w-28",
 }: {
   coat: Coat;
+  fur?: FurLength;
   mood: DogMood;
   message: string;
-  accessories?: AccessoryId[];
+  accessories?: WearableId[];
   size?: string;
 }) {
   return (
     <div className="flex items-center gap-2">
       <div className={`${size} shrink-0`}>
-        <Dachshund coat={coat} mood={mood} accessories={accessories} className="w-full" />
+        <Dachshund coat={coat} fur={fur} mood={mood} accessories={accessories} className="w-full" />
       </div>
       <AnimatePresence mode="wait">
         <motion.p

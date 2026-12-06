@@ -3,17 +3,30 @@
 import { createClient } from "@supabase/supabase-js";
 import { useMemo, useState } from "react";
 import { AppContext, type AppContextValue } from "@/components/AppProvider";
-import Dachshund, { type DogMood } from "@/components/Dachshund";
-import DachshundRoom from "@/components/DachshundRoom";
-import Garden from "@/components/Garden";
+import DachshundEngine, { type AttackType, type Pose } from "@/components/DachshundEngine";
 import QuizRunner, { type QuizOutcome } from "@/components/QuizRunner";
 import SessionRecap from "@/components/SessionRecap";
-import { computeRewards, type AccessoryId, type BoneRow, type Coat, type DogRow, type ProfileRow } from "@/lib/game";
+import DressingScreen from "@/components/DressingScreen";
+import TrainScreen from "@/components/TrainScreen";
+import HomeScene from "@/components/world/HomeScene";
+import WorldPanel from "@/components/world/WorldPanel";
+import { COAT_ORDER, COATS, computeRewards, THEMES, type DogInfo, type DogRow, type ProfileRow, type RoomTheme, type WearableId } from "@/lib/game";
 import { battlePlan, buildSession, pickBattleQuestions, type SessionPlan } from "@/lib/selection";
 
-const COATS: Coat[] = ["black_tan", "chocolate", "dapple", "long_hair"];
-const MOODS: DogMood[] = ["idle", "happy", "excited", "petting", "eating", "thinking", "sad_supportive", "sleeping", "attack", "hurt"];
-const LOOKS: AccessoryId[][] = [[], ["bandana", "collar"], ["beret", "glasses", "sweater"], ["duo_scarf", "glasses"]];
+const POSES: Pose[] = ["stand", "walk", "run", "sit", "sleep", "eat", "bark", "petted", "hop", "dig", "fight", "hurt"];
+const LOOKS: WearableId[][] = [
+  [],
+  ["hachimaki", "gold_collar"],
+  ["beret", "round_glasses", "sailor_sweater"],
+  ["duo_scarf", "round_glasses"],
+  ["bow_tie", "champion_crown"],
+  ["red_scarf"],
+];
+const ATTACKS: { type: AttackType; label: string }[] = [
+  { type: 1, label: "Charge Saucisse" },
+  { type: 2, label: "Aboiement Supersonique" },
+  { type: 3, label: "Regard de Chien Battu" },
+];
 
 /** Données factices : le banc d'essai n'écrit rien en base. */
 const FAKE_PROFILE: ProfileRow = {
@@ -36,15 +49,19 @@ const FAKE_DOG: DogRow = {
   user_id: "dev",
   name: "Noisette",
   coat_type: "dapple",
+  fur_length: "short",
+  personality: "playful",
+  room_theme: "cosy",
   hunger: 60,
   happiness: 50,
   last_fed_at: "2026-12-06T08:00:00Z",
   last_petted_at: "2026-12-06T08:00:00Z",
-  equipped_accessories: ["bandana", "kennel"],
-  unlocked_accessories: ["bandana", "kennel"],
+  equipped_accessories: ["hachimaki", "kennel"],
+  unlocked_accessories: ["hachimaki", "kennel"],
 };
+const DEV_DOG: DogInfo = { name: "Noisette", coat: "dapple", fur: "short", accessories: ["hachimaki"], personality: "playful" };
 
-function FakeApp({ children, napping }: { children: React.ReactNode; napping: boolean }) {
+function FakeApp({ children, napping, theme }: { children: React.ReactNode; napping: boolean; theme: RoomTheme }) {
   const [profile, setProfile] = useState(FAKE_PROFILE);
   const [dog, setDog] = useState(FAKE_DOG);
   const value: AppContextValue = useMemo(
@@ -53,15 +70,15 @@ function FakeApp({ children, napping }: { children: React.ReactNode; napping: bo
       userId: "dev",
       email: null,
       profile: { ...profile, last_study_date: napping ? "2026-11-20" : new Date().toISOString().slice(0, 10) },
-      dog,
-      inbox: { barks: [], pendingBattles: 0, friendRequests: 0 },
+      dog: { ...dog, room_theme: theme },
+      inbox: { barks: [], pendingBattles: 1, friendRequests: 1 },
       refresh: async () => {},
       refreshInbox: async () => {},
       patchProfile: (p) => setProfile((x) => ({ ...x, ...p })),
       patchDog: (d) => setDog((x) => ({ ...x, ...d })),
       signOut: async () => {},
     }),
-    [dog, napping, profile],
+    [dog, napping, profile, theme],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
@@ -112,22 +129,17 @@ function RealtimeTest() {
 }
 
 export default function DevPlayground() {
-  const [tab, setTab] = useState<"dogs" | "room" | "quiz" | "realtime">("dogs");
+  const [tab, setTab] = useState<"dogs" | "poses" | "home" | "desk" | "dressing" | "quiz" | "realtime">("dogs");
   const [napping, setNapping] = useState(false);
+  const [theme, setTheme] = useState<RoomTheme>("cosy");
   const [plan, setPlan] = useState<SessionPlan | null>(null);
   const [outcome, setOutcome] = useState<QuizOutcome | null>(null);
-  const bones: BoneRow[] = [
-    { id: "b1", question_id: "p5-c1-q1", next_review_at: "2026-01-01T00:00:00Z", mastery_level: 0, created_at: "" },
-    { id: "b2", question_id: "p3-c2-q2", next_review_at: "2026-01-01T00:00:00Z", mastery_level: 1, created_at: "" },
-    { id: "b3", question_id: "p2-f1-q1", next_review_at: "2099-01-01T00:00:00Z", mastery_level: 0, created_at: "" },
-    { id: "b4", question_id: "p6-f1-q2", next_review_at: "2026-01-01T00:00:00Z", mastery_level: 2, created_at: "" },
-  ];
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 p-6">
       <h1 className="text-2xl font-black">Banc d&apos;essai (dev)</h1>
-      <div className="flex flex-wrap gap-2">
-        {(["dogs", "room", "quiz", "realtime"] as const).map((t) => (
+      <div className="relative z-[60] flex flex-wrap gap-2">
+        {(["dogs", "poses", "home", "desk", "dressing", "quiz", "realtime"] as const).map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)} className={`btn px-4 py-2 text-sm ${tab === t ? "bg-caramel-strong" : "bg-white"}`}>
             {t}
           </button>
@@ -135,33 +147,75 @@ export default function DevPlayground() {
       </div>
 
       {tab === "dogs" && (
+        <section className="grid grid-cols-2 gap-4 md:grid-cols-3">
+          {COAT_ORDER.flatMap((c, i) =>
+            (["short", "long"] as const).map((fur) => (
+              <div key={`${c}-${fur}`} className="card p-3">
+                <p className="text-sm font-bold">
+                  {COATS[c].label} · {fur}
+                </p>
+                <DachshundEngine coat={c} fur={fur} pose="stand" expression="happy" happiness={70} accessories={LOOKS[i]} lookAtPointer className="w-full" />
+              </div>
+            )),
+          )}
+        </section>
+      )}
+
+      {tab === "poses" && (
         <>
           <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {COATS.map((c, i) => (
-              <div key={c} className="card p-3">
-                <p className="text-sm font-bold">{c}</p>
-                <Dachshund coat={c} mood="happy" accessories={LOOKS[i]} className="w-full" />
+            {POSES.map((p) => (
+              <div key={p} className="card p-3">
+                <p className="text-sm font-bold">{p}</p>
+                <DachshundEngine coat="black_tan" pose={p} happiness={p === "petted" ? 100 : 50} lookAtPointer className="w-full" />
               </div>
             ))}
           </section>
-          <section className="grid grid-cols-2 gap-4 md:grid-cols-5">
-            {MOODS.map((m) => (
-              <div key={m} className="card p-3">
-                <p className="text-sm font-bold">{m}</p>
-                <Dachshund coat="black_tan" mood={m} className="w-full" />
+          <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {ATTACKS.map((a) => (
+              <div key={a.type} className="card p-3">
+                <p className="text-sm font-bold">
+                  attack {a.type} · {a.label}
+                </p>
+                <DachshundEngine coat="red" fur="long" pose="attack" attackType={a.type} accessories={["hachimaki"]} className="w-full" />
               </div>
             ))}
           </section>
         </>
       )}
 
-      {tab === "room" && (
-        <FakeApp napping={napping}>
-          <label className="flex items-center gap-2 font-bold">
-            <input type="checkbox" checked={napping} onChange={(e) => setNapping(e.target.checked)} /> Sieste (48 h sans réviser)
-          </label>
-          <DachshundRoom key={String(napping)} greeting="Coucou ! Caresse-moi ou lance la balle." />
-          <Garden bones={bones} now={Date.parse("2026-12-06T12:00:00Z")} dogName="Noisette" />
+      {tab === "home" && (
+        <FakeApp napping={napping} theme={theme}>
+          <HomeScene key={`${napping}-${theme}`} />
+          <div className="fixed bottom-3 left-3 z-[70] flex flex-wrap items-center gap-2 rounded-2xl bg-white/90 p-2 text-sm font-bold shadow">
+            <label className="flex items-center gap-1">
+              <input type="checkbox" checked={napping} onChange={(e) => setNapping(e.target.checked)} /> Sieste
+            </label>
+            {(Object.keys(THEMES) as RoomTheme[]).map((t) => (
+              <button key={t} type="button" onClick={() => setTheme(t)} className={`rounded-full px-2 py-0.5 ${theme === t ? "bg-caramel-strong" : "bg-cream"}`}>
+                {t}
+              </button>
+            ))}
+            <button type="button" onClick={() => setTab("dogs")} className="rounded-full bg-cream px-2 py-0.5">
+              ✕
+            </button>
+          </div>
+        </FakeApp>
+      )}
+
+      {tab === "desk" && (
+        <FakeApp napping={false} theme={theme}>
+          <WorldPanel place="desk" title="Le bureau d'étude">
+            <TrainScreen />
+          </WorldPanel>
+        </FakeApp>
+      )}
+
+      {tab === "dressing" && (
+        <FakeApp napping={false} theme={theme}>
+          <WorldPanel place="wardrobe" title="L'armoire & l'atelier">
+            <DressingScreen />
+          </WorldPanel>
         </FakeApp>
       )}
 
@@ -206,7 +260,7 @@ export default function DevPlayground() {
             <QuizRunner
               key={plan.items.map((i) => i.exercise.id).join()}
               plan={plan}
-              dog={{ name: "Noisette", coat: "dapple", accessories: ["bandana"] }}
+              dog={DEV_DOG}
               napping={napping}
               battle={plan.mode === "battle"}
               onFinish={setOutcome}
@@ -215,7 +269,7 @@ export default function DevPlayground() {
           )}
           {outcome && (
             <SessionRecap
-              dog={{ name: "Noisette", coat: "dapple", accessories: ["bandana"] }}
+              dog={DEV_DOG}
               results={outcome.results}
               rewards={computeRewards(outcome.results, outcome.maxCombo, outcome.completed)}
               saved={{ streak: 4, total: outcome.results.length, correct: 0, new_bones: 1, crunched: 1, duo_completed: false }}

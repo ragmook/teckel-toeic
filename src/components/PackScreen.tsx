@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { Check, Copy, Flame, Megaphone, Swords, Target, UserPlus, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -8,91 +7,13 @@ import { useReadyApp } from "./AppProvider";
 import Dachshund from "./Dachshund";
 import { Meter, SectionTitle, Toast } from "./ui";
 import { useToday } from "@/hooks/useLocalStorage";
-import { friendlyError, isNapping, liveStreak, studiedToday, toISODate, type AccessoryId, type Coat, type DuoRow } from "@/lib/game";
+import { friendlyError, liveStreak, studiedToday, toISODate, type DuoRow, dogLook } from "@/lib/game";
 import { useNow } from "@/hooks/useNow";
 import { currentWeekStart, inviteLink, loadDuo, loadPack, type FriendView, type Pack } from "@/lib/social";
 import { getSupabase } from "@/lib/supabase";
 
-interface Walker {
-  key: string;
-  name: string;
-  username: string;
-  coat: Coat;
-  accessories: AccessoryId[];
-  streak: number;
-  target: number;
-  studied: boolean;
-  napping: boolean;
-  me: boolean;
-}
-
-/** Le Parc des Teckels : ton teckel se promène avec ceux de tes amis. */
-function Park({ walkers }: { walkers: Walker[] }) {
-  const reduce = useReducedMotion();
-  return (
-    <div className="relative h-[300px] overflow-hidden rounded-3xl bg-gradient-to-b from-[#dff1ff] via-meadow-soft to-meadow sm:h-[340px]">
-      <span className="absolute left-[6%] top-[6%] text-4xl" aria-hidden="true">
-        ☁️
-      </span>
-      <span className="absolute right-[14%] top-[10%] text-3xl" aria-hidden="true">
-        ☁️
-      </span>
-      <span className="absolute bottom-[42%] left-[2%] text-6xl" aria-hidden="true">
-        🌳
-      </span>
-      <span className="absolute bottom-[40%] right-[3%] text-5xl" aria-hidden="true">
-        🌳
-      </span>
-      <span className="absolute bottom-[44%] left-[44%] text-3xl" aria-hidden="true">
-        🌷
-      </span>
-      <div className="absolute inset-x-0 bottom-0 h-[48%] bg-meadow-strong/40" />
-      <div className="absolute inset-x-[8%] bottom-[10%] h-[22%] rounded-[50%] bg-caramel/60" aria-hidden="true" />
-      {walkers.map((w, i) => {
-        const lane = walkers.length > 1 ? i / (walkers.length - 1) : 0.5;
-        const bottom = 6 + lane * 26;
-        const dur = 14 + ((i * 7) % 9);
-        const from = 4 + ((i * 23) % 30);
-        const to = 58 + ((i * 17) % 22);
-        return (
-          <motion.div
-            key={w.key}
-            className="absolute w-[34%] max-w-[190px] sm:w-[22%]"
-            style={{ bottom: `${bottom}%`, zIndex: 50 - Math.round(bottom) }}
-            initial={{ left: `${from}%` }}
-            animate={
-              reduce || w.napping
-                ? { left: `${from + 6}%` }
-                : { left: [`${from}%`, `${to}%`, `${to}%`, `${from}%`, `${from}%`], scaleX: [1, 1, -1, -1, 1] }
-            }
-            transition={{ duration: dur, repeat: Infinity, ease: "easeInOut", times: [0, 0.45, 0.5, 0.95, 1] }}
-          >
-            <Dachshund
-              coat={w.coat}
-              mood={w.napping ? "sleeping" : w.studied ? "happy" : "idle"}
-              accessories={w.accessories.filter((a) => a !== "kennel")}
-              className="w-full"
-              title={`${w.name}, le teckel de ${w.me ? "toi" : `@${w.username}`}`}
-            />
-            <motion.div
-              className="mx-auto -mt-1 w-fit rounded-full bg-white/90 px-2 py-0.5 text-center text-[11px] font-black shadow-pop-sm"
-              animate={reduce || w.napping ? {} : { scaleX: [1, 1, -1, -1, 1] }}
-              transition={{ duration: dur, repeat: Infinity, ease: "easeInOut", times: [0, 0.45, 0.5, 0.95, 1] }}
-            >
-              {w.name} {w.me && "(toi)"}
-              <span className="ml-1 text-terracotta-ink">🔥{w.streak}</span>
-              <span className="ml-1 text-caramel-ink">🎯{w.target}</span>
-              {w.studied && <span className="ml-1">✅</span>}
-            </motion.div>
-          </motion.div>
-        );
-      })}
-    </div>
-  );
-}
-
 export default function PackScreen() {
-  const { profile, dog, userId, refreshInbox } = useReadyApp();
+  const { profile, userId, refreshInbox } = useReadyApp();
   const today = useToday();
   const now = useNow();
   const [pack, setPack] = useState<Pack | null>(null);
@@ -167,48 +88,8 @@ export default function PackScreen() {
     }
   };
 
-  const walkers: Walker[] = [
-    {
-      key: "me",
-      name: dog.name,
-      username: profile.username,
-      coat: dog.coat_type,
-      accessories: dog.equipped_accessories,
-      streak: liveStreak(profile, today),
-      target: profile.target_score,
-      studied: studiedToday(profile, today),
-      napping: isNapping(profile, today),
-      me: true,
-    },
-    ...(pack?.friends ?? [])
-      .filter((f) => f.dog)
-      .slice(0, 5)
-      .map((f) => ({
-        key: f.profile.id,
-        name: f.dog!.name,
-        username: f.profile.username,
-        coat: f.dog!.coat_type,
-        accessories: f.dog!.equipped_accessories,
-        streak: liveStreak(f.profile, today),
-        target: f.profile.target_score,
-        studied: studiedToday(f.profile, today),
-        napping: isNapping(f.profile, today),
-        me: false,
-      })),
-  ];
-
   return (
     <div className="space-y-5">
-      <section className="card p-4 sm:p-5">
-        <SectionTitle>🌳 Le Parc des Teckels</SectionTitle>
-        <Park walkers={walkers} />
-        {pack && pack.friends.length === 0 && (
-          <p className="mt-3 text-sm text-ink-soft">
-            {dog.name} se promène tout seul pour l&apos;instant. Invite tes amis pour qu&apos;ils viennent jouer au parc !
-          </p>
-        )}
-      </section>
-
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
         <section className="card p-5">
           <SectionTitle>🐕 Ma meute ({pack?.friends.length ?? 0})</SectionTitle>
@@ -227,9 +108,8 @@ export default function PackScreen() {
                     {f.dog && (
                       <span className="w-20 shrink-0">
                         <Dachshund
-                          coat={f.dog.coat_type}
+                          {...dogLook(f.dog)}
                           mood={studied ? "happy" : "idle"}
-                          accessories={f.dog.equipped_accessories.filter((a) => a !== "kennel")}
                           className="w-full"
                         />
                       </span>
@@ -344,7 +224,17 @@ export default function PackScreen() {
             )}
           </section>
 
-          <DuoPanel duo={duo} pack={pack} onChange={() => void reload()} setToast={setToast} />
+          <Link href="/duo" className="paper flex items-center gap-3 p-4 transition hover:-translate-y-0.5">
+            <span className="text-3xl" aria-hidden="true">
+              🐾🐾
+            </span>
+            <span>
+              <span className="block font-black">Promenade en duo</span>
+              <span className="block text-sm text-ink-soft">
+                {duo ? `${duo.current_progress} / ${duo.weekly_target} bonnes réponses cette semaine` : "Fixez-vous un objectif commun cette semaine."}
+              </span>
+            </span>
+          </Link>
         </div>
       </div>
       <Toast message={toast} onDone={() => setToast(null)} />
@@ -354,7 +244,7 @@ export default function PackScreen() {
 
 const DUO_TARGETS = [100, 150, 200, 300];
 
-function DuoPanel({
+export function DuoPanel({
   duo,
   pack,
   onChange,
@@ -395,7 +285,7 @@ function DuoPanel({
         <>
           <div className="flex items-center justify-center gap-1">
             <span className="w-28">
-              <Dachshund coat={dog.coat_type} mood="happy" accessories={dog.equipped_accessories.filter((a) => a !== "kennel")} className="w-full" />
+              <Dachshund {...dogLook(dog)} mood="happy" className="w-full" />
             </span>
             <span className="text-2xl" aria-hidden="true">
               💞
@@ -403,10 +293,9 @@ function DuoPanel({
             {partnerView?.dog && (
               <span className="w-28">
                 <Dachshund
-                  coat={partnerView.dog.coat_type}
+                  {...dogLook(partnerView.dog)}
                   mood="happy"
                   flip
-                  accessories={partnerView.dog.equipped_accessories.filter((a) => a !== "kennel")}
                   className="w-full"
                 />
               </span>

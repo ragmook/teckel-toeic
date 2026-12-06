@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito, Quicksand } from "next/font/google";
+import { Fredoka, Nunito } from "next/font/google";
 import AppProvider from "@/components/AppProvider";
 import "./globals.css";
 
@@ -9,16 +9,16 @@ const nunito = Nunito({
   weight: ["400", "600", "700", "800", "900"],
 });
 
-const quicksand = Quicksand({
-  variable: "--font-quicksand",
+const fredoka = Fredoka({
+  variable: "--font-fredoka",
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
   title: "Teckel TOEIC — Révise le TOEIC avec ton teckel",
   description:
-    "Adopte un teckel, prends-en soin en révisant le TOEIC (Parts 1 à 7), ronge tes os à réviser, et défie tes amis en duel ou en promenade à deux.",
+    "Adopte un teckel, prends-en soin en révisant le TOEIC (Parts 1 à 7) dans sa maison interactive, ronge tes os à réviser, et défie tes amis en duel ou en promenade à deux.",
   applicationName: "Teckel TOEIC",
   openGraph: {
     title: "Teckel TOEIC",
@@ -30,11 +30,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#F2D2B0",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${nunito.variable} ${quicksand.variable} h-full antialiased`}>
+    <html lang="fr" className={`${nunito.variable} ${fredoka.variable} h-full antialiased`}>
       <body className="min-h-full">
         <AppProvider>{children}</AppProvider>
       </body>

@@ -9,7 +9,7 @@ import { DogBubble, Meter } from "./ui";
 import type { DogMood } from "./Dachshund";
 import { CORRECT_LINES, SKILL_TIPS, START_LINES, TIME_UP, WRONG_LINES, comboLine, pick, pickStable } from "@/data/dogLines";
 import { LETTERS, PART_INFO, SKILL_LABELS } from "@/data/toeicQuestions";
-import type { AccessoryId, AnswerResult, Coat } from "@/lib/game";
+import type { AnswerResult, DogInfo } from "@/lib/game";
 import { usePrefs } from "@/lib/prefs";
 import { PART_LABEL, type SessionPlan } from "@/lib/selection";
 import type { Exercise, Question } from "@/lib/types";
@@ -249,7 +249,7 @@ export default function QuizRunner({
 }: {
   plan: SessionPlan;
   title?: string;
-  dog: { name: string; coat: Coat; accessories: AccessoryId[] };
+  dog: DogInfo;
   napping?: boolean;
   /** Mode duel : pas d'explication pendant la partie (elles sont dans le bilan). */
   battle?: boolean;
@@ -475,7 +475,7 @@ export default function QuizRunner({
       </div>
 
       <div className="card p-3 sm:p-4">
-        <DogBubble coat={dog.coat} mood={coach.mood} message={coach.message} accessories={dog.accessories} />
+        <DogBubble coat={dog.coat} fur={dog.fur} mood={coach.mood} message={coach.message} accessories={dog.accessories} />
       </div>
     </div>
   );

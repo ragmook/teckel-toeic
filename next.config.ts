@@ -1,7 +1,12 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
 
+// Le moteur du teckel bascule sur Rive dès qu'un fichier public/rive/teckel.riv est déposé
+const hasRive = existsSync(join(__dirname, "public", "rive", "teckel.riv"));
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  env: { NEXT_PUBLIC_HAS_RIVE: hasRive ? "1" : "" },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

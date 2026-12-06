@@ -13,7 +13,7 @@ import SessionReview from "./SessionReview";
 import { Meter } from "./ui";
 import { saveSession } from "@/lib/api";
 import { formatMs, loadBattle } from "@/lib/battles";
-import { attackName, battlePoints, friendlyError, type AnswerResult, type BattleRow } from "@/lib/game";
+import { attackKind, attackName, battlePoints, friendlyError, type AnswerResult, type BattleRow, dogLook } from "@/lib/game";
 import { usePrefs } from "@/lib/prefs";
 import { battlePlan, effectiveMs } from "@/lib/selection";
 import { loadProfiles, type PublicProfile } from "@/lib/social";
@@ -34,6 +34,7 @@ interface OppAnswer {
 }
 interface Attack {
   by: "me" | "opp";
+  kind: 1 | 2 | 3;
   name: string;
   points: number;
   key: number;
@@ -247,7 +248,7 @@ export default function ArenaScreen() {
 
   const triggerAttack = (by: "me" | "opp", ms: number, points: number) => {
     const key = ++attackKey.current;
-    setAttack({ by, name: attackName(ms), points, key });
+    setAttack({ by, kind: attackKind(ms), name: attackName(ms), points, key });
     later(() => setAttack((a) => (a?.key === key ? null : a)), 1400);
   };
 
@@ -364,9 +365,9 @@ export default function ArenaScreen() {
   const rivalName = rival?.profile.username ?? "adversaire";
   const rivalDogName = rival?.dog?.name ?? "son teckel";
   const myMood: DogMood =
-    attack?.by === "me" ? "attack" : attack?.by === "opp" ? "hurt" : hp.me <= 0 ? "sad_supportive" : stage === "over" && hp.me >= hp.opp ? "excited" : "idle";
+    attack?.by === "me" ? "attack" : attack?.by === "opp" ? "hurt" : hp.me <= 0 ? "sad_supportive" : stage === "over" && hp.me >= hp.opp ? "excited" : stage === "over" ? "idle" : "fight";
   const oppMood: DogMood =
-    attack?.by === "opp" ? "attack" : attack?.by === "me" ? "hurt" : hp.opp <= 0 ? "sad_supportive" : "idle";
+    attack?.by === "opp" ? "attack" : attack?.by === "me" ? "hurt" : hp.opp <= 0 ? "sad_supportive" : stage === "over" ? "idle" : "fight";
 
   const ring = (
     <section className="card overflow-hidden">
@@ -388,11 +389,11 @@ export default function ArenaScreen() {
         </div>
         <div className="relative flex items-end justify-between">
           <div className="w-[44%] max-w-[260px]">
-            <Dachshund coat={dog.coat_type} mood={myMood} accessories={dog.equipped_accessories.filter((a) => a !== "kennel")} className="w-full" />
+            <Dachshund {...dogLook(dog)} mood={myMood} attackType={attack?.kind ?? 1} className="w-full" />
           </div>
           <div className="w-[44%] max-w-[260px]">
             {rival?.dog ? (
-              <Dachshund coat={rival.dog.coat_type} mood={oppMood} flip accessories={rival.dog.equipped_accessories.filter((a) => a !== "kennel")} className="w-full" />
+              <Dachshund {...dogLook(rival.dog)} mood={oppMood} attackType={attack?.kind ?? 1} flip className="w-full" />
             ) : null}
           </div>
           <AnimatePresence>

@@ -10,7 +10,7 @@ import QuizRunner, { type QuizOutcome } from "./QuizRunner";
 import SessionRecap from "./SessionRecap";
 import { saveSession, type SessionSaveResult } from "@/lib/api";
 import { battleTotals, formatMs, isExpired, loadBattle } from "@/lib/battles";
-import { friendlyError, type BattleRow, type Rewards } from "@/lib/game";
+import { friendlyError, type BattleRow, type Rewards, dogLook, dogInfo } from "@/lib/game";
 import { battlePlan, pickBattleQuestions, type SessionPlan } from "@/lib/selection";
 import { loadProfiles } from "@/lib/social";
 import { getSupabase } from "@/lib/supabase";
@@ -111,7 +111,7 @@ export default function DuelPlayScreen() {
     [friendId, profile, refresh, refreshInbox],
   );
 
-  const dogInfo = { name: dog.name, coat: dog.coat_type, accessories: dog.equipped_accessories };
+  const info = dogInfo(dog);
 
   if (phase.kind === "loading") return <p className="py-10 text-center font-bold text-ink-soft">Préparation du ring…</p>;
   if (phase.kind === "error")
@@ -142,7 +142,7 @@ export default function DuelPlayScreen() {
           </p>
         )}
         <div className="mx-auto w-56">
-          <Dachshund coat={dog.coat_type} mood="attack" accessories={dog.equipped_accessories.filter((a) => a !== "kennel")} className="w-full" />
+          <Dachshund {...dogLook(dog)} mood="attack" className="w-full" />
         </div>
         <p className="text-xs text-ink-soft">10 pts par bonne réponse + bonus de rapidité (le temps des audios est décompté).</p>
         <button type="button" onClick={() => setPhase({ kind: "playing", plan: phase.plan, battle: phase.battle })} className="btn w-full bg-terracotta-strong text-ink">
@@ -155,7 +155,7 @@ export default function DuelPlayScreen() {
       <QuizRunner
         plan={phase.plan}
         title={`Duel vs @${rival?.username ?? "?"}`}
-        dog={dogInfo}
+        dog={info}
         battle
         onFinish={(o) => void onFinish(o, phase.plan, phase.battle)}
         onQuit={() => router.push("/duels")}
@@ -169,7 +169,7 @@ export default function DuelPlayScreen() {
 
   return (
     <SessionRecap
-      dog={dogInfo}
+      dog={info}
       results={phase.outcome.results}
       rewards={phase.rewards}
       saved={phase.saved}

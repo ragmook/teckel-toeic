@@ -7,7 +7,7 @@ import { useReadyApp } from "./AppProvider";
 import QuizRunner, { type QuizOutcome } from "./QuizRunner";
 import SessionRecap from "./SessionRecap";
 import { dueBoneIds, loadBones, saveSession, type SessionSaveResult } from "@/lib/api";
-import { friendlyError, isNapping, type Rewards } from "@/lib/game";
+import { friendlyError, isNapping, type Rewards, dogInfo } from "@/lib/game";
 import { buildSession, type SessionMode, type SessionPlan } from "@/lib/selection";
 import type { Part } from "@/lib/types";
 import { useToday } from "@/hooks/useLocalStorage";
@@ -68,7 +68,7 @@ export default function PlayScreen() {
     [profile, refresh],
   );
 
-  const dogInfo = { name: dog.name, coat: dog.coat_type, accessories: dog.equipped_accessories };
+  const info = dogInfo(dog);
 
   if (phase.kind === "loading") return <p className="py-10 text-center font-bold text-ink-soft">{dog.name} prépare la balade…</p>;
   if (phase.kind === "empty")
@@ -86,7 +86,7 @@ export default function PlayScreen() {
       <QuizRunner
         plan={phase.plan}
         title={mode === "express" ? "Balade Express" : mode === "bones" ? "Les Os à ronger" : undefined}
-        dog={dogInfo}
+        dog={info}
         napping={napping}
         onFinish={(o) => void onFinish(o)}
         onQuit={() => router.push("/")}
@@ -94,7 +94,7 @@ export default function PlayScreen() {
     );
   return (
     <SessionRecap
-      dog={dogInfo}
+      dog={info}
       results={phase.outcome.results}
       rewards={phase.rewards}
       saved={phase.saved}

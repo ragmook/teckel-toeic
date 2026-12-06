@@ -9,7 +9,7 @@ import SessionReview from "./SessionReview";
 import { DogBubble } from "./ui";
 import { recapLine } from "@/data/dogLines";
 import type { SessionSaveResult } from "@/lib/api";
-import type { AccessoryId, AnswerResult, Coat, Rewards } from "@/lib/game";
+import type { AnswerResult, DogInfo, Rewards } from "@/lib/game";
 
 export default function SessionRecap({
   dog,
@@ -21,7 +21,7 @@ export default function SessionRecap({
   extra,
   actions,
 }: {
-  dog: { name: string; coat: Coat; accessories: AccessoryId[] };
+  dog: DogInfo;
   results: AnswerResult[];
   rewards: Rewards | null;
   saved: SessionSaveResult | null;
@@ -50,11 +50,11 @@ export default function SessionRecap({
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 160, damping: 12 }}
           >
-            <Dachshund coat={dog.coat} mood={rate >= 0.7 ? "excited" : rate >= 0.4 ? "happy" : "sad_supportive"} accessories={dog.accessories} className="w-full" />
+            <Dachshund coat={dog.coat} fur={dog.fur} mood={rate >= 0.7 ? "excited" : rate >= 0.4 ? "happy" : "sad_supportive"} accessories={dog.accessories} className="w-full" />
           </motion.div>
         </div>
         <div className="space-y-4 p-5">
-          <DogBubble coat={dog.coat} mood="happy" message={recapLine(dog.name, rate)} size="w-20" />
+          <DogBubble coat={dog.coat} fur={dog.fur} mood="happy" message={recapLine(dog.name, rate)} size="w-20" />
 
           {saveError && (
             <p className="rounded-2xl bg-rose-soft px-3 py-2 text-sm font-bold text-rose-ink" role="alert">

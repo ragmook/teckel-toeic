@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useReadyApp } from "./AppProvider";
 import Dachshund from "./Dachshund";
-import { friendlyError } from "@/lib/game";
+import { friendlyError, dogLook } from "@/lib/game";
 import { getSupabase } from "@/lib/supabase";
 
 /** Lien d'invitation direct : /invite?u=pseudo */
@@ -42,7 +42,7 @@ export default function InviteScreen() {
   return (
     <div className="card mx-auto max-w-lg space-y-4 p-6 text-center">
       <div className="mx-auto w-56">
-        <Dachshund coat={dog.coat_type} mood="excited" accessories={dog.equipped_accessories.filter((a) => a !== "kennel")} className="w-full" />
+        <Dachshund {...dogLook(dog)} mood="excited" className="w-full" />
       </div>
       <h1 className="text-2xl font-black">Invitation de @{username || "?"}</h1>
       <p className="font-bold text-ink-soft">{message}</p>

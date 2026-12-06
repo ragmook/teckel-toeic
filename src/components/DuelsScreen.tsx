@@ -9,7 +9,7 @@ import Dachshund from "./Dachshund";
 import { SectionTitle, Toast } from "./ui";
 import { useNow } from "@/hooks/useNow";
 import { formatMs, isExpired, loadBattles, sideOf } from "@/lib/battles";
-import { friendlyError, type BattleRow } from "@/lib/game";
+import { friendlyError, type BattleRow, dogLook } from "@/lib/game";
 import { pickBattleQuestions } from "@/lib/selection";
 import { loadPack, type FriendView } from "@/lib/social";
 import { getSupabase } from "@/lib/supabase";
@@ -73,12 +73,12 @@ export default function DuelsScreen() {
       <section className="card overflow-hidden">
         <div className="flex items-end justify-center gap-2 bg-gradient-to-b from-terracotta-soft to-cream px-4 pt-6">
           <span className="w-40 sm:w-56">
-            <Dachshund coat={dog.coat_type} mood="attack" accessories={dog.equipped_accessories.filter((a) => a !== "kennel")} className="w-full" />
+            <Dachshund {...dogLook(dog)} mood="attack" className="w-full" />
           </span>
           <span className="pb-10 font-[family-name:var(--font-display)] text-3xl font-bold text-terracotta-ink">VS</span>
           <span className="w-40 sm:w-56">
             {rivalView?.dog ? (
-              <Dachshund coat={rivalView.dog.coat_type} mood="idle" flip accessories={rivalView.dog.equipped_accessories.filter((a) => a !== "kennel")} className="w-full" />
+              <Dachshund {...dogLook(rivalView.dog)} mood="idle" flip className="w-full" />
             ) : (
               <span className="flex aspect-[33/20] items-center justify-center text-5xl opacity-40">❔</span>
             )}
