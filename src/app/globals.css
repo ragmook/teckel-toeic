@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palette « Cozy Pastel Park & Home » */
+  --color-cream: #fffdf9;
+  --color-cream-deep: #fbf3e8;
+
+  --color-caramel: #f2d2b0;
+  --color-caramel-soft: #fcf1e5;
+  --color-caramel-strong: #dc9d63;
+  --color-caramel-ink: #8a4b1f;
+
+  --color-terracotta: #f6cdbf;
+  --color-terracotta-soft: #fdeee8;
+  --color-terracotta-strong: #e08e76;
+  --color-terracotta-ink: #9e3f27;
+
+  --color-meadow: #d4f0e2;
+  --color-meadow-soft: #eefaf4;
+  --color-meadow-strong: #8fd6b3;
+  --color-meadow-ink: #25704f;
+
+  --color-rose: #ffd6e0;
+  --color-rose-soft: #fff0f4;
+  --color-rose-strong: #ff9db6;
+  --color-rose-ink: #b23a62;
+
+  --color-lavender: #e2d4f0;
+  --color-lavender-soft: #f5effb;
+  --color-lavender-strong: #b99ce3;
+  --color-lavender-ink: #6a4a9e;
+
+  /* Alias utilisés par les composants repris de TOEIC Fighter */
+  --color-mint: #d4f0e2;
+  --color-mint-soft: #eefaf4;
+  --color-mint-strong: #8fd6b3;
+  --color-mint-ink: #25704f;
+  --color-peach: #ffdac1;
+  --color-peach-soft: #fff3ea;
+  --color-peach-strong: #ffb48a;
+  --color-peach-ink: #9c4a17;
+
+  --color-ink: #4a3b33;
+  --color-ink-soft: #75645a;
+
+  --font-sans: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-quicksand), var(--font-nunito), ui-rounded, system-ui, sans-serif;
+
+  --shadow-soft: 0 10px 30px -12px rgb(138 75 31 / 0.25);
+  --shadow-pop: 0 4px 0 0 rgb(74 59 51 / 0.14);
+  --shadow-pop-sm: 0 2px 0 0 rgb(74 59 51 / 0.14);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--color-cream);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(220 157 99 / 0.18) 1.2px, transparent 0),
+    radial-gradient(circle at 12px 12px, rgb(143 214 179 / 0.18) 1.2px, transparent 0);
+  background-size: 24px 24px;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-rose);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-caramel-strong);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.75rem 1.4rem;
+  font-weight: 800;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.15s ease;
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+  &:hover {
+    transform: translateY(-1px);
+  }
+  &:active {
+    transform: translateY(2px);
+    box-shadow: var(--shadow-pop-sm);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+@utility card {
+  border-radius: 1.75rem;
+  background: #fff;
+  border: 2px solid rgb(74 59 51 / 0.07);
+  box-shadow: var(--shadow-soft);
+}
+
+@utility field {
+  width: 100%;
+  border-radius: 1rem;
+  border: 2px solid rgb(74 59 51 / 0.12);
+  background: #fff;
+  padding: 0.7rem 1rem;
+  font-weight: 700;
+  &:focus {
+    outline: none;
+    border-color: var(--color-caramel-strong);
+  }
+}
+
+@keyframes soundbar {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.soundbar {
+  animation: soundbar 0.9s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soundbar {
+    animation: none;
+  }
+}
